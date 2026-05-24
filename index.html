@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WarXone - Global Strategy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --neon-blue: #0ff0fc;
+            --neon-pink: #ff00ff;
+            --neon-green: #00ff9d;
+            --neon-yellow: #f0ff00;
+            --dark-bg: #0a0a14;
+            --darker-bg: #050510;
+            --panel-bg: rgba(10, 10, 30, 0.9);
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0d0;
+            --border-neon: 1px solid var(--neon-blue);
+            --glow-blue: 0 0 10px var(--neon-blue), 0 0 20px rgba(0, 240, 252, 0.3);
+            --glow-pink: 0 0 10px var(--neon-pink), 0 0 20px rgba(255, 0, 255, 0.3);
+            --glow-green: 0 0 10px var(--neon-green), 0 0 20px rgba(0, 255, 157, 0.3);
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            margin: 0;
+        }
+
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .setup-form {
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 30px;
+            background-color: var(--panel-bg);
+            border: var(--border-neon);
+            border-radius: 10px;
+            box-shadow: var(--glow-blue);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--neon-blue);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            background-color: rgba(0, 0, 20, 0.7);
+            border: 1px solid rgba(0, 240, 252, 0.3);
+            border-radius: 5px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: var(--glow-blue);
+        }
+
+        .btn {
+            padding: 15px 25px;
+            background-color: rgba(0, 240, 252, 0.1);
+            border: var(--border-neon);
+            color: var(--neon-blue);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            border-radius: 5px;
+        }
+
+        .btn:hover {
+            background-color: rgba(0, 240, 252, 0.2);
+            box-shadow: var(--glow-blue);
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        .btn-pink {
+            background-color: rgba(255, 0, 255, 0.1);
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+        }
+
+        .btn-pink:hover {
+            background-color: rgba(255, 0, 255, 0.2);
+            box-shadow: var(--glow-pink);
+        }
+
+        .btn-green {
+            background-color: rgba(0, 255, 157, 0.1);
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+
+        .btn-green:hover {
+            background-color: rgba(0, 255, 157, 0.2);
+            box-shadow: var(--glow-green);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Main Menu */
+        #main-menu {
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, rgba(10, 10, 40, 0.9), rgba(5, 5, 16, 0.95));
+            z-index: 100;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: var(--glow-blue);
+            letter-spacing: 3px;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 300px;
+        }
+
+        .language-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+        }
+
+        .language-selector select {
+            padding: 8px 12px;
+            background-color: var(--panel-bg);
+            border: var(--border-neon);
+            color: var(--neon-blue);
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Sign Up Screen */
+        #signup-screen {
+            justify-content: center;
+            align-items: center;
+            background-color: var(--darker-bg);
+        }
+
+        /* Setup Screen */
+        #setup-screen {
+            justify-content: center;
+            align-items: center;
+            background-color: var(--darker-bg);
+        }
+
+        .flag-preview {
+            width: 100px;
+            height: 60px;
+            margin: 10px auto;
+            border: 1px solid var(--neon-blue);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+        }
+
+        /* Map Screen */
+        #map-screen {
+            background-color: var(--darker-bg);
+            padding: 0;
+        }
+
+        .map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: rgba(10, 10, 30, 0.9);
+            border-bottom: var(--border-neon);
+            z-index: 10;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .player-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .info-value {
+            font-size: 1.2rem;
+            color: var(--neon-green);
+            font-weight: bold;
+        }
+
+        .map-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at 20% 30%, rgba(0, 20, 40, 0.8), var(--darker-bg));
+            width: 100%;
+            height: calc(100vh - 120px);
+        }
+
+        #map-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+            transform-origin: 0 0;
+        }
+
+        #map-canvas.panning {
+            cursor: grabbing;
+        }
+
+        .country {
+            position: absolute;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px black;
+            overflow: hidden;
+            user-select: none;
+            font-size: 0.8rem;
+            min-width: 80px;
+            min-height: 60px;
+        }
+
+        .country.owned {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+        }
+
+        .country.enemy {
+            border-color: var(--neon-pink);
+        }
+
+        .country.adjacent {
+            border-color: var(--neon-yellow);
+            box-shadow: 0 0 10px rgba(240, 255, 0, 0.5);
+        }
+
+        .country-name {
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 5px;
+            background-color: rgba(0, 0, 0, 0.6);
+            width: 100%;
+        }
+
+        .country-pop {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            color: var(--neon-green);
+        }
+
+        .map-controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 5;
+        }
+
+        .map-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(10, 10, 30, 0.9);
+            border: var(--border-neon);
+            color: var(--neon-blue);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .map-btn:hover {
+            box-shadow: var(--glow-blue);
+        }
+
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+            background-color: rgba(10, 10, 30, 0.95);
+            border-top: var(--border-neon);
+            z-index: 10;
+            width: 100%;
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 15px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            color: var(--neon-blue);
+        }
+
+        .nav-btn i {
+            font-size: 1.2rem;
+        }
+
+        .nav-btn span {
+            font-size: 0.8rem;
+        }
+
+        /* Battle Screen */
+        #battle-screen {
+            background-color: rgba(5, 5, 20, 0.95);
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .battle-container {
+            max-width: 800px;
+            width: 90%;
+            background-color: var(--panel-bg);
+            border: var(--border-neon);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--glow-blue);
+        }
+
+        .battle-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 240, 252, 0.3);
+        }
+
+        .battle-title {
+            font-size: 1.8rem;
+            color: var(--neon-pink);
+            margin-bottom: 10px;
+        }
+
+        .battle-parties {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .battle-party {
+            width: 45%;
+            min-width: 250px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .attacker {
+            border: 1px solid var(--neon-green);
+        }
+
+        .defender {
+            border: 1px solid var(--neon-pink);
+        }
+
+        .party-name {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .party-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-weight: bold;
+        }
+
+        .health-bar {
+            height: 20px;
+            background-color: rgba(255, 0, 0, 0.2);
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .health-fill {
+            height: 100%;
+            background-color: var(--neon-green);
+            transition: width 0.5s;
+        }
+
+        .battle-log {
+            height: 200px;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: rgba(0, 0, 20, 0.7);
+            border: 1px solid rgba(0, 240, 252, 0.2);
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .log-entry {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+        }
+
+        .log-turn {
+            color: var(--neon-yellow);
+            font-weight: bold;
+        }
+
+        .battle-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Card/Shop Screen */
+        #card-screen {
+            background-color: var(--darker-bg);
+            overflow-y: auto;
+        }
+
+        .card-container {
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            font-size: 2rem;
+            color: var(--neon-blue);
+            margin-bottom: 10px;
+        }
+
+        .card-packs {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .card-pack {
+            width: 200px;
+            padding: 20px;
+            background-color: var(--panel-bg);
+            border: var(--border-neon);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .card-pack:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glow-blue);
+        }
+
+        .pack-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .pack-name {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--neon-blue);
+        }
+
+        .pack-cost {
+            color: var(--neon-yellow);
+            font-size: 1.1rem;
+        }
+
+        .cards-inventory {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .card {
+            padding: 15px;
+            background-color: var(--panel-bg);
+            border-radius: 8px;
+            border: 2px solid;
+            transition: all 0.3s;
+        }
+
+        .card.common { border-color: #808080; }
+        .card.rare { border-color: #0070dd; }
+        .card.super-rare { border-color: #a335ee; }
+        .card.metropolis { border-color: #ff8000; }
+        .card.mythic { border-color: #e6cc80; }
+        .card.legendary { border-color: #ff0000; }
+
+        .card-rarity {
+            font-size: 0.8rem;
+            text-align: center;
+            margin-bottom: 10px;
+            padding: 3px;
+            border-radius: 3px;
+        }
+
+        .common .card-rarity { background-color: #808080; }
+        .rare .card-rarity { background-color: #0070dd; }
+        .super-rare .card-rarity { background-color: #a335ee; color: white; }
+        .metropolis .card-rarity { background-color: #ff8000; }
+        .mythic .card-rarity { background-color: #e6cc80; color: #000; }
+        .legendary .card-rarity { background-color: #ff0000; }
+
+        .card-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .gift-code-section {
+            margin-top: 40px;
+            background-color: var(--panel-bg);
+            border: var(--border-neon);
+            border-radius: 10px;
+            padding: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* Alliance Screen */
+        #alliance-screen {
+            background-color: var(--darker-bg);
+            overflow-y: auto;
+        }
+
+        .alliance-container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .alliance-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .alliance-title {
+            font-size: 2rem;
+            color: var(--neon-green);
+            margin-bottom: 10px;
+        }
+
+        .alliance-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .alliance-section {
+            background-color: var(--panel-bg);
+            border: var(--border-neon);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--neon-blue);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 240, 252, 0.3);
+        }
+
+        .alliance-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .alliance-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background-color: rgba(0, 0, 20, 0.5);
+            border-radius: 5px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .alliance-players {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .player-tag {
+            padding: 5px 10px;
+            background-color: rgba(0, 255, 157, 0.1);
+            border: 1px solid var(--neon-green);
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+
+        /* Quiz Screen */
+        #quiz-screen {
+            background-color: var(--darker-bg);
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Settings Screen */
+        #settings-screen {
+            background-color: var(--darker-bg);
+            overflow-y: auto;
+        }
+
+        .settings-container {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .settings-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .settings-title {
+            font-size: 2rem;
+            color: var(--neon-blue);
+            margin-bottom: 10px;
+        }
+
+        .settings-group {
+            background-color: var(--panel-bg);
+            border: var(--border-neon);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: var(--panel-bg);
+            border: var(--border-neon);
+            border-radius: 5px;
+            box-shadow: var(--glow-blue);
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.5s;
+            max-width: 300px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification-title {
+            color: var(--neon-blue);
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .notification-message {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Fixed Cooldown Timer - Non-blocking */
+        #cooldown-timer-display {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 16px;
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--neon-yellow);
+            border-radius: 5px;
+            z-index: 100;
+            color: var(--neon-yellow);
+            font-size: 1rem;
+            display: none;
+            pointer-events: none;
+            box-shadow: 0 0 10px rgba(240, 255, 0, 0.5);
+        }
+
+        .pause-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 150;
+        }
+
+        .pause-container {
+            background-color: var(--panel-bg);
+            border: var(--border-neon);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .pause-title {
+            font-size: 2rem;
+            color: var(--neon-pink);
+            margin-bottom: 20px;
+        }
+
+        .back-to-map-btn {
+            align-self: flex-start;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .map-header {
+                flex-direction: column;
+                gap: 10px;
+                padding: 10px;
+            }
+            
+            .player-info {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .battle-parties {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .battle-party {
+                width: 100%;
+            }
+            
+            .card-packs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .cards-inventory {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .bottom-nav {
+                padding: 5px;
+            }
+            
+            .nav-btn {
+                padding: 5px 10px;
+            }
+            
+            .nav-btn i {
+                font-size: 1rem;
+            }
+            
+            .nav-btn span {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Notification -->
+        <div id="notification" class="notification">
+            <div class="notification-title"></div>
+            <div class="notification-message"></div>
+        </div>
+
+        <!-- Fixed Cooldown Timer Display (Non-blocking) -->
+        <div id="cooldown-timer-display">
+            Global Cooldown: <span id="cooldown-timer-value">30</span>s
+        </div>
+
+        <!-- Main Menu Screen -->
+        <div id="main-menu" class="screen active">
+            <div class="language-selector">
+                <select id="language-select">
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="it">Italiano</option>
+                    <option value="ru">Русский</option>
+                </select>
+            </div>
+            <div class="logo">WARZONE</div>
+            <div class="tagline">Conquer the world in this strategic warfare game</div>
+            <div class="menu-buttons">
+                <button id="new-game-btn" class="btn">New Game</button>
+                <button id="load-game-btn" class="btn">Load Game</button>
+                <button id="settings-btn" class="btn btn-pink">Settings</button>
+                <button id="how-to-play-btn" class="btn btn-green">How to Play</button>
+            </div>
+        </div>
+
+        <!-- Sign Up Screen -->
+        <div id="signup-screen" class="screen">
+            <div class="setup-form">
+                <h1 style="text-align: center; color: var(--neon-blue); margin-bottom: 20px;">Sign Up</h1>
+                <div class="form-group">
+                    <label for="signup-email">Email Address</label>
+                    <input type="email" id="signup-email" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Password (min 8 characters)</label>
+                    <input type="password" id="signup-password" placeholder="minimum 8 characters" minlength="8" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-confirm-password">Confirm Password</label>
+                    <input type="password" id="signup-confirm-password" placeholder="confirm password" required>
+                </div>
+                <button id="signup-btn" class="btn" style="width: 100%; margin-top: 20px;">Sign Up</button>
+                <button id="signup-back-btn" class="btn btn-pink" style="width: 100%; margin-top: 10px;">Back to Menu</button>
+                <div style="margin-top: 15px; color: var(--text-secondary); text-align: center; font-size: 0.9rem;">
+                    Successful sign up grants 10 bonus tokens immediately!
+                </div>
+            </div>
+        </div>
+
+        <!-- Setup Screen -->
+        <div id="setup-screen" class="screen">
+            <div class="setup-form">
+                <h1 style="text-align: center; color: var(--neon-blue); margin-bottom: 20px;">Setup Your Country</h1>
+                <div class="form-group">
+                    <label for="country-name">Country Name</label>
+                    <input type="text" id="country-name" placeholder="My WarXone Country" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="capital-name">Capital Name</label>
+                    <input type="text" id="capital-name" placeholder="My Capital City" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="flag-select">Flag</label>
+                    <select id="flag-select">
+                        <option value="🇫🇷">🇫🇷 France</option>
+                        <option value="🇩🇪">🇩🇪 Germany</option>
+                        <option value="🇬🇧">🇬🇧 United Kingdom</option>
+                        <option value="🇪🇸">🇪🇸 Spain</option>
+                        <option value="🇮🇹">🇮🇹 Italy</option>
+                        <option value="🇵🇱">🇵🇱 Poland</option>
+                        <option value="🇷🇺">🇷🇺 Russia</option>
+                        <option value="🇺🇦">🇺🇦 Ukraine</option>
+                        <option value="🇸🇪">🇸🇪 Sweden</option>
+                        <option value="🇳🇴">🇳🇴 Norway</option>
+                        <option value="🇵🇹">🇵🇹 Portugal</option>
+                        <option value="🇧🇪">🇧🇪 Belgium</option>
+                        <option value="🇳🇱">🇳🇱 Netherlands</option>
+                        <option value="🇨🇿">🇨🇿 Czech Republic</option>
+                        <option value="🇭🇰">🇭🇰 Hungary</option>
+                        <option value="🇷🇴">🇷🇴 Romania</option>
+                        <option value="🇧🇬">🇧🇬 Bulgaria</option>
+                        <option value="🇷🇸">🇷🇸 Serbia</option>
+                        <option value="🇭🇪">🇭🇪 Montenegro</option>
+                        <option value="🇧🇷">🇩🇰 Kosovo</option>
+                        <option value="🇦🇦">🇦🇦 Bosnia and Herzegovina</option>
+                        <option value="🇦🇱">🇦🇱 Albania</option>
+                        <option value="🇲🇰">🇲🇰 North Macedonia</option>
+                        <option value="🇹🇷">🇹🇷 Turkey</option>
+                        <option value="🇫🇮">🇫🇮 Finland</option>
+                        <option value="🇩🇰">🇩🇰 Denmark</option>
+                        <option value="🇮🇪">🇮🇪 Ireland</option>
+                        <option value="🇨🇭">🇨🇭 Switzerland</option>
+                        <option value="🇸🇮">🇸🇮 Slovenia</option>
+                        <option value="🇭🇰">🇸🇰 Slovakia</option>
+                        <option value="🇦🇾">🇦🇾 Moldova</option>
+                        <option value="🇧🇾">🇧🇾 Belarus</option>
+                        <option value="🇱🇹">🇱🇹 Lithuania</option>
+                    </select>
+                    <div class="flag-preview" id="flag-preview">🇫🇷</div>
+                </div>
+                <div class="form-group">
+                    <label for="starting-country">Starting Country (must have adjacent territories)</label>
+                    <select id="starting-country">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <button id="start-game-btn" class="btn" style="width: 100%; margin-top: 20px;">Start Game</button>
+                <button id="setup-back-btn" class="btn btn-pink" style="width: 100%; margin-top: 10px;">Back to Menu</button>
+            </div>
+        </div>
+
+        <!-- Map Screen (Main Game) -->
+        <div id="map-screen" class="screen">
+            <div class="map-header">
+                <div class="player-info">
+                    <div class="info-item">
+                        <div class="info-label">Tokens</div>
+                        <div class="info-value" id="token-count">10</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Population</div>
+                        <div class="info-value" id="population-count">20,000</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Level</div>
+                        <div class="info-value" id="level-count">1</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Territories</div>
+                        <div class="info-value" id="territory-count">1</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button id="quiz-btn" class="btn btn-small">History Quiz</button>
+                    <button id="pause-btn" class="btn btn-small">Pause</button>
+                </div>
+            </div>
+            
+            <div class="map-container" id="map-container">
+                <div id="map-canvas">
+                    <!-- Countries will be generated by JavaScript -->
+                </div>
+                <div class="map-controls">
+                    <button id="zoom-in-btn" class="map-btn">+</button>
+                    <button id="zoom-out-btn" class="map-btn">-</button>
+                    <button id="reset-view-btn" class="map-btn">↺</button>
+                </div>
+            </div>
+            
+            <div class="bottom-nav">
+                <button class="nav-btn active" data-screen="map">
+                    <i>🗺️</i>
+                    <span>Map</span>
+                </button>
+                <button class="nav-btn" data-screen="card">
+                    <i>🃏</i>
+                    <span>Shop</span>
+                </button>
+                <button class="nav-btn" data-screen="alliance">
+                    <i>🤝</i>
+                    <span>Alliance</span>
+                </button>
+                <button class="nav-btn" data-screen="settings">
+                    <i>⚙️</i>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Battle Screen -->
+        <div id="battle-screen" class="screen">
+            <div class="battle-container">
+                <div class="battle-header">
+                    <div class="battle-title">Battle in Progress</div>
+                    <div id="battle-status">Turn 1</div>
+                </div>
+                
+                <div class="battle-parties">
+                    <div class="battle-party attacker">
+                        <div class="party-name" id="attacker-name">You</div>
+                        <div class="party-stats">
+                            <div class="stat-row">
+                                <span class="stat-label">Population:</span>
+                                <span class="stat-value" id="attacker-pop">20,000</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Military Units:</span>
+                                <span class="stat-value" id="attacker-mil">1</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Territory:</span>
+                                <span class="stat-value" id="attacker-territory">France</span>
+                            </div>
+                        </div>
+                        <div class="health-bar">
+                            <div class="health-fill" id="attacker-health" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="battle-party defender">
+                        <div class="party-name" id="defender-name">Germany</div>
+                        <div class="party-stats">
+                            <div class="stat-row">
+                                <span class="stat-label">Population:</span>
+                                <span class="stat-value" id="defender-pop">20,000</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Military Units:</span>
+                                <span class="stat-value" id="defender-mil">1</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Territory:</span>
+                                <span class="stat-value" id="defender-territory">Germany</span>
+                            </div>
+                        </div>
+                        <div class="health-bar">
+                            <div class="health-fill" id="defender-health" style="width: 100%; background-color: var(--neon-pink)"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="battle-log" id="battle-log">
+                    <!-- Battle log entries will appear here -->
+                </div>
+                
+                <div class="battle-controls">
+                    <button id="battle-auto-btn" class="btn">Auto Battle</button>
+                    <button id="battle-retreat-btn" class="btn btn-pink">Retreat</button>
+                    <button id="battle-close-btn" class="btn">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card/Shop Screen -->
+        <div id="card-screen" class="screen">
+            <div class="card-container">
+                <button class="back-to-map-btn btn btn-small">← Back to Map</button>
+                <div class="card-header">
+                    <h1 class="card-title">Card Shop</h1>
+                    <p style="color: var(--text-secondary);">Collect cards to increase your connections and military power</p>
+                </div>
+                
+                <div class="card-packs">
+                    <div class="card-pack" id="basic-pack">
+                        <div class="pack-icon">🃏</div>
+                        <div class="pack-name">Basic Card Pack</div>
+                        <div class="pack-cost">5 Tokens</div>
+                        <div style="margin-top: 10px; font-size: 0.9rem; color: var(--text-secondary);">
+                            Contains 1 random card (Common to Legendary)
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gift-code-section">
+                    <h2 style="color: var(--neon-yellow); margin-bottom: 15px;">Gift Code Redemption</h2>
+                    <div class="form-group">
+                        <label for="gift-code-input">Enter Gift Code</label>
+                        <input type="text" id="gift-code-input" placeholder="Paste your gift code here" style="width: 100%;">
+                    </div>
+                    <button id="redeem-gift-code-btn" class="btn" style="width: 100%;">Redeem Code</button>
+                    <div style="margin-top: 10px; font-size: 0.9rem; color: var(--text-secondary);">
+                        Note: Each code is single-use. Valid codes grant 20 tokens or a Legendary card.
+                    </div>
+                </div>
+                
+                <h2 style="color: var(--neon-blue); margin-bottom: 15px; margin-top: 30px;">Your Cards</h2>
+                <div class="cards-inventory" id="cards-inventory">
+                    <!-- Cards will be generated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Alliance Screen -->
+        <div id="alliance-screen" class="screen">
+            <div class="alliance-container">
+                <button class="back-to-map-btn btn btn-small">← Back to Map</button>
+                <div class="alliance-header">
+                    <h1 class="alliance-title">Alliance System</h1>
+                    <p style="color: var(--text-secondary);">Form alliances with other players to conquer together</p>
+                </div>
+                
+                <div class="alliance-content">
+                    <div class="alliance-section">
+                        <h2 class="section-title">Your Alliance</h2>
+                        <div id="current-alliance">
+                            <p style="color: var(--text-secondary);">You are not in an alliance.</p>
+                            <button id="create-alliance-btn" class="btn" style="margin-top: 15px;">Create Alliance (50 tokens)</button>
+                        </div>
+                    </div>
+                    
+                    <div class="alliance-section">
+                        <h2 class="section-title">Available Alliances</h2>
+                        <div class="alliance-list" id="alliance-list">
+                            <!-- Alliance list will be generated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="alliance-section">
+                        <h2 class="section-title">Alliance Requests</h2>
+                        <div id="alliance-requests">
+                            <p style="color: var(--text-secondary);">No pending requests.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <div class="setup-form" style="max-width: 600px;">
+                <h1 style="text-align: center; color: var(--neon-blue); margin-bottom: 20px;">Hard History Quiz</h1>
+                <div id="quiz-intro">
+                    <p style="color: var(--text-secondary); margin-bottom: 20px; text-align: center;">
+                        One-time only quiz! 10 questions, 1 token per correct answer. No retries allowed.
+                    </p>
+                    <button id="start-quiz-btn" class="btn" style="width: 100%;">Start Quiz</button>
+                </div>
+                <div id="quiz-question" style="display: none;">
+                    <div style="margin-bottom: 20px;">
+                        <div style="color: var(--neon-yellow); margin-bottom: 10px;">Question <span id="quiz-current">1</span>/10</div>
+                        <div id="quiz-question-text" style="font-size: 1.2rem; margin-bottom: 20px;"></div>
+                        <div id="quiz-options" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                    </div>
+                </div>
+                <div id="quiz-result" style="display: none; text-align: center;">
+                    <h2 style="color: var(--neon-green); margin-bottom: 20px;">Quiz Complete!</h2>
+                    <p style="margin-bottom: 10px; font-size: 1.1rem;">Correct Answers: <span id="quiz-correct-count">0</span>/10</p>
+                    <p style="margin-bottom: 20px; font-size: 1.1rem;">Tokens Earned: <span id="quiz-tokens-earned">0</span></p>
+                    <button id="quiz-back-btn" class="btn" style="width: 100%;">Back to Map</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="settings-screen" class="screen">
+            <div class="settings-container">
+                <div class="settings-header">
+                    <h1 class="settings-title">Game Settings</h1>
+                    <p style="color: var(--text-secondary);">Manage your game preferences and save data</p>
+                </div>
+                
+                <div class="settings-group">
+                    <h2 class="section-title">Game Data</h2>
+                    <div class="setting-item">
+                        <span>Save Game</span>
+                        <button id="save-game-btn" class="btn btn-small">Save</button>
+                    </div>
+                    <div class="setting-item">
+                        <span>Reset Game</span>
+                        <button id="reset-game-btn" class="btn btn-small btn-pink">Reset</button>
+                    </div>
+                    <div class="setting-item">
+                        <span>Export Save</span>
+                        <button id="export-save-btn" class="btn btn-small btn-green">Export</button>
+                    </div>
+                    <div class="setting-item">
+                        <span>Import Save</span>
+                        <button id="import-save-btn" class="btn btn-small">Import</button>
+                    </div>
+                </div>
+                
+                <div class="settings-group">
+                    <h2 class="section-title">Game Info</h2>
+                    <div class="setting-item">
+                        <span>WarXone Version</span>
+                        <span>1.0.0</span>
+                    </div>
+                    <div class="setting-item">
+                        <span>Total Play Time</span>
+                        <span id="play-time">00:00:00</span>
+                    </div>
+                </div>
+                
+                <button id="settings-back-btn" class="btn" style="width: 100%; margin-top: 20px;">Back to Map</button>
+            </div>
+        </div>
+
+        <!-- Pause Menu -->
+        <div id="pause-menu" class="pause-menu" style="display: none;">
+            <div class="pause-container">
+                <div class="pause-title">Game Paused</div>
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <button id="resume-btn" class="btn">Resume Game</button>
+                    <button id="save-pause-btn" class="btn">Save Game</button>
+                    <button id="quit-btn" class="btn btn-pink">Quit to Menu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== TRANSLATIONS ====================
+        const translations = {
+            en: {
+                mainMenu: { title: "WARZONE", tagline: "Conquer the world in this strategic warfare game", newGame: "New Game", loadGame: "Load Game", settings: "Settings", howToPlay: "How to Play" },
+                signup: { title: "Sign Up", emailLabel: "Email Address", passwordLabel: "Password (min 8 characters)", confirmPasswordLabel: "Confirm Password", signUpBtn: "Sign Up", backBtn: "Back to Menu", bonusText: "Successful sign up grants 10 bonus tokens immediately!" },
+                setup: { title: "Setup Your Country", countryNameLabel: "Country Name", capitalNameLabel: "Capital Name", flagLabel: "Flag", startingCountryLabel: "Starting Country (must have adjacent territories)", startBtn: "Start Game", backBtn: "Back to Menu" },
+                map: { tokens: "Tokens", population: "Population", level: "Level", territories: "Territories", quizBtn: "History Quiz", pauseBtn: "Pause" },
+                battle: { title: "Battle in Progress", attacker: "You", population: "Population:", militaryUnits: "Military Units:", territory: "Territory:", autoBattle: "Auto Battle", retreat: "Retreat", close: "Close" },
+                card: { title: "Card Shop", subtitle: "Collect cards to increase your connections and military power", basicPack: "Basic Card Pack", packCost: "5 Tokens", packDesc: "Contains 1 random card (Common to Legendary)", giftCodeTitle: "Gift Code Redemption", giftCodeLabel: "Enter Gift Code", redeemBtn: "Redeem Code", giftCodeNote: "Note: Each code is single-use. Valid codes grant 20 tokens or a Legendary card.", yourCards: "Your Cards", noCards: "No cards yet. Buy card packs to get started!" },
+                alliance: { title: "Alliance System", subtitle: "Form alliances with other players to conquer together", yourAlliance: "Your Alliance", notInAlliance: "You are not in an alliance.", createAlliance: "Create Alliance (50 tokens)", availableAlliances: "Available Alliances", noAlliances: "No alliances available. Create one to get started!", allianceRequests: "Alliance Requests", noRequests: "No pending requests.", leaveAlliance: "Leave Alliance (1 week cooldown)" },
+                quiz: { title: "Hard History Quiz", intro: "One-time only quiz! 10 questions, 1 token per correct answer. No retries allowed.", startBtn: "Start Quiz", complete: "Quiz Complete!", correct: "Correct Answers:", tokensEarned: "Tokens Earned:", backBtn: "Back to Map" },
+                settings: { title: "Game Settings", subtitle: "Manage your game preferences and save data", save: "Save Game", reset: "Reset Game", export: "Export Save", import: "Import Save", version: "WarXone Version", playTime: "Total Play Time", backBtn: "Back to Map" },
+                notifications: { signUpSuccess: "Sign Up Successful", bonusTokens: "10 bonus tokens granted!", gameStarted: "Game Started", welcome: "Welcome, {name}! Conquer the world!", noAdjacent: "Selected country has no adjacent territories. Please choose another.", map: "Map", shop: "Shop", alliance: "Alliance", settings: "Settings" }
+            },
+            es: {
+                mainMenu: { title: "WARZONA", tagline: "Conquista el mundo en este juego de estrategia", newGame: "Nuevo Juego", loadGame: "Cargar Juego", settings: "Configuración", howToPlay: "Cómo Jugar" },
+                signup: { title: "Regístrate", emailLabel: "Correo Electrónico", passwordLabel: "Contraseña (mínimo 8 caracteres)", confirmPasswordLabel: "Confirmar Contraseña", signUpBtn: "Registrarse", backBtn: "Volver al Menú", bonusText: "¡El registro exitoso otorga 10 tokens de bonificación inmediatamente!" },
+                setup: { title: "Configura Tu País", countryNameLabel: "Nombre del País", capitalNameLabel: "Nombre de la Capital", flagLabel: "Bandera", startingCountryLabel: "País Inicial (debe tener territorios adyacentes)", startBtn: "Comenzar Juego", backBtn: "Volver al Menú" },
+                map: { tokens: "Tokens", population: "Población", level: "Nivel", territories: "Territorios", quizBtn: "Cuestionario de Historia", pauseBtn: "Pausa" },
+                battle: { title: "Batalla en Progreso", attacker: "Tú", population: "Población:", militaryUnits: "Unidades Militares:", territory: "Territorio:", autoBattle: "Batalla Automática", retreat: "Retirada", close: "Cerrar" },
+                card: { title: "Tienda de Cartas", subtitle: "Recoge cartas para aumentar tus conexiones y poder militar", basicPack: "Paquete Básico", packCost: "5 Tokens", packDesc: "Contiene 1 carta aleatoria (Común a Legendaria)", giftCodeTitle: "Canje de Código de Regalo", giftCodeLabel: "Ingresa Código de Regalo", redeemBtn: "Canjear Código", giftCodeNote: "Nota: Cada código es de un solo uso. Los códigos válidos otorgan 20 tokens o una carta Legendaria.", yourCards: "Tus Cartas", noCards: "No hay cartas aún. ¡Compra paquetes de cartas para empezar!" },
+                alliance: { title: "Sistema de Alianzas", subtitle: "Forma alianzas con otros jugadores para conquistar juntos", yourAlliance: "Tu Alianza", notInAlliance: "No estás en una alianza.", createAlliance: "Crear Alianza (50 tokens)", availableAlliances: "Alianzas Disponibles", noAlliances: "No hay alianzas disponibles. ¡Crea una para empezar!", allianceRequests: "Solicitudes de Alianza", noRequests: "No hay solicitudes pendientes.", leaveAlliance: "Abandonar Alianza (enfriamiento de 1 semana)" },
+                quiz: { title: "Cuestionario de Historia Difícil", intro: "¡Cuestionario único! 10 preguntas, 1 token por respuesta correcta. No se permiten reintentos.", startBtn: "Comenzar Cuestionario", complete: "¡Cuestionario Completo!", correct: "Respuestas Correctas:", tokensEarned: "Tokens Obtenidos:", backBtn: "Volver al Mapa" },
+                settings: { title: "Configuración del Juego", subtitle: "Gestiona tus preferencias y datos de juego", save: "Guardar Juego", reset: "Reiniciar Juego", export: "Exportar Partida", import: "Importar Partida", version: "Versión de WarXone", playTime: "Tiempo Total de Juego", backBtn: "Volver al Mapa" },
+                notifications: { signUpSuccess: "Registro Exitoso", bonusTokens: "¡10 tokens de bonificación otorgados!", gameStarted: "Juego Iniciado", welcome: "¡Bienvenido, {name}! ¡Conquista el mundo!", noAdjacent: "El país seleccionado no tiene territorios adyacentes. Por favor elige otro.", map: "Mapa", shop: "Tienda", alliance: "Alianza", settings: "Configuración" }
+            },
+            fr: {
+                mainMenu: { title: "WARZONE", tagline: "Conquérez le monde dans ce jeu de stratégie", newGame: "Nouvelle Partie", loadGame: "Charger la Partie", settings: "Paramètres", howToPlay: "Comment Jouer" },
+                signup: { title: "Inscription", emailLabel: "Adresse Email", passwordLabel: "Mot de passe (min 8 caractères)", confirmPasswordLabel: "Confirmer le Mot de passe", signUpBtn: "S'inscrire", backBtn: "Retour au Menu", bonusText: "L'inscription réussie accorde 10 jetons de bonus immédiatement!" },
+                setup: { title: "Configurez Votre Pays", countryNameLabel: "Nom du Pays", capitalNameLabel: "Nom de la Capitale", flagLabel: "Drapeau", startingCountryLabel: "Pays de Départ (doit avoir des territoires adjacents)", startBtn: "Commencer la Partie", backBtn: "Retour au Menu" },
+                map: { tokens: "Jetons", population: "Population", level: "Niveau", territories: "Territoires", quizBtn: "Quiz d'Histoire", pauseBtn: "Pause" },
+                battle: { title: "Bataille en Cours", attacker: "Vous", population: "Population:", militaryUnits: "Unités Militaires:", territory: "Territoire:", autoBattle: "Bataille Automatique", retreat: "Retraite", close: "Fermer" },
+                card: { title: "Boutique de Cartes", subtitle: "Collectionnez des cartes pour augmenter vos connexions et votre puissance militaire", basicPack: "Paquet de Base", packCost: "5 Jetons", packDesc: "Contient 1 carte aléatoire (Commune à Légendaire)", giftCodeTitle: "Échange de Code Cadeau", giftCodeLabel: "Entrez le Code Cadeau", redeemBtn: "Échanger le Code", giftCodeNote: "Note: Chaque code est à usage unique. Les codes valides accordent 20 jetons ou une carte Légendaire.", yourCards: "Vos Cartes", noCards: "Pas encore de cartes. Achetez des paquets de cartes pour commencer!" },
+                alliance: { title: "Système d'Alliance", subtitle: "Formez des alliances avec d'autres joueurs pour conquérir ensemble", yourAlliance: "Votre Alliance", notInAlliance: "Vous n'êtes pas dans une alliance.", createAlliance: "Créer une Alliance (50 jetons)", availableAlliances: "Alliances Disponibles", noAlliances: "Pas d'alliances disponibles. Créez-en une pour commencer!", allianceRequests: "Demandes d'Alliance", noRequests: "Pas de demandes en attente.", leaveAlliance: "Quitter l'Alliance (délai de 1 semaine)" },
+                quiz: { title: "Quiz d'Histoire Difficile", intro: "Quiz unique! 10 questions, 1 jeton par réponse correcte. Pas de réessai autorisé.", startBtn: "Commencer le Quiz", complete: "Quiz Terminé!", correct: "Réponses Correctes:", tokensEarned: "Jetons Gagnés:", backBtn: "Retour à la Carte" },
+                settings: { title: "Paramètres du Jeu", subtitle: "Gérez vos préférences et données de jeu", save: "Sauvegarder la Partie", reset: "Réinitialiser la Partie", export: "Exporter la Partie", import: "Importer la Partie", version: "Version de WarXone", playTime: "Temps de Jeu Total", backBtn: "Retour à la Carte" },
+                notifications: { signUpSuccess: "Inscription Réussie", bonusTokens: "10 jetons de bonus accordés!", gameStarted: "Partie Commencée", welcome: "Bienvenue, {name}! Conquérez le monde!", noAdjacent: "Le pays sélectionné n'a pas de territoires adjacents. Veuillez en choisir un autre.", map: "Carte", shop: "Boutique", alliance: "Alliance", settings: "Paramètres" }
+            }
+        };
+
+        // ==================== GAME STATE ====================
+        const GameState = {
+            player: {
+                email: "",
+                signedUp: false,
+                countryName: "Ironhaven",
+                capitalName: "Fortress",
+                flag: "🇫🇷",
+                startingCountry: "france",
+                tokens: 0,
+                population: 20000,
+                level: 1,
+                territories: [],
+                cards: [],
+                alliance: null,
+                allianceCooldown: null,
+                createdAt: null,
+                lastDailyReset: null,
+                quizTaken: false,
+                language: "en"
+            },
+            
+            // Expanded Countries (25+ European countries)
+            countries: {
+                france: { name: "France", pop: 20000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["spain", "germany", "italy", "belgium", "switzerland", "luxembourg"] },
+                germany: { name: "Germany", pop: 20000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["france", "poland", "czech", "austria", "switzerland", "belgium", "netherlands", "denmark"] },
+                spain: { name: "Spain", pop: 18000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["france", "portugal", "andorra"] },
+                italy: { name: "Italy", pop: 19000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["france", "austria", "switzerland", "slovenia", "croatia"] },
+                poland: { name: "Poland", pop: 17000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["germany", "czech", "slovakia", "ukraine", "lithuania", "belarus", "kaliningrad"] },
+                ukraine: { name: "Ukraine", pop: 21000, level: 1, owner: "ai", military: 2, airports: 1, trains: 1, adjacent: ["poland", "slovakia", "hungary", "romania", "moldova", "belarus", "russia"] },
+                uk: { name: "United Kingdom", pop: 22000, level: 1, owner: "ai", military: 1, airports: 2, trains: 1, adjacent: ["france", "ireland"] },
+                sweden: { name: "Sweden", pop: 15000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["norway", "finland", "denmark"] },
+                norway: { name: "Norway", pop: 14000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["sweden", "finland", "russia"] },
+                greece: { name: "Greece", pop: 16000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["albania", "north_macedonia", "bulgaria", "turkey"] },
+                portugal: { name: "Portugal", pop: 10000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["spain"] },
+                belgium: { name: "Belgium", pop: 11000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["france", "netherlands", "germany", "luxembourg"] },
+                netherlands: { name: "Netherlands", pop: 17000, level: 1, owner: "ai", military: 1, airports: 1, trains: 2, adjacent: ["belgium", "germany"] },
+                switzerland: { name: "Switzerland", pop: 8000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["france", "germany", "austria", "italy", "liechtenstein"] },
+                austria: { name: "Austria", pop: 9000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["germany", "czech", "slovakia", "hungary", "slovenia", "italy", "switzerland", "liechtenstein"] },
+                czech: { name: "Czech Republic", pop: 10000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["germany", "poland", "slovakia", "austria"] },
+                slovakia: { name: "Slovakia", pop: 5000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["czech", "poland", "ukraine", "hungary", "austria"] },
+                hungary: { name: "Hungary", pop: 10000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["slovakia", "ukraine", "romania", "serbia", "croatia", "slovenia", "austria"] },
+                romania: { name: "Romania", pop: 19000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["hungary", "ukraine", "moldova", "bulgaria", "serbia"] },
+                bulgaria: { name: "Bulgaria", pop: 7000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["romania", "serbia", "north_macedonia", "greece", "turkey"] },
+                serbia: { name: "Serbia", pop: 8000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["hungary", "romania", "bulgaria", "north_macedonia", "kosovo", "montenegro", "bosnia", "croatia"] },
+                croatia: { name: "Croatia", pop: 4000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["slovenia", "hungary", "serbia", "bosnia"] },
+                bosnia: { name: "Bosnia and Herzegovina", pop: 3000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["croatia", "serbia", "montenegro"] },
+                albania: { name: "Albania", pop: 3000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["montenegro", "kosovo", "north_macedonia", "greece"] },
+                north_macedonia: { name: "North Macedonia", pop: 2000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["kosovo", "serbia", "bulgaria", "greece", "albania"] },
+                turkey: { name: "Turkey", pop: 84000, level: 1, owner: "ai", military: 3, airports: 2, trains: 2, adjacent: ["bulgaria", "greece"] },
+                finland: { name: "Finland", pop: 5500, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["sweden", "norway", "russia"] },
+                denmark: { name: "Denmark", pop: 5800, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["germany", "sweden"] },
+                ireland: { name: "Ireland", pop: 5000, level: 1, owner: "ai", military: 1, airports: 1, trains: 1, adjacent: ["uk"] },
+                russia: { name: "Russia", pop: 144000, level: 1, owner: "ai", military: 5, airports: 3, trains: 3, adjacent: ["ukraine", "belarus", "finland", "norway", "estonia", "latvia", "lithuania", "poland", "kaliningrad"] }
+            },
+            
+            map: {
+                zoom: 1,
+                panX: 0,
+                panY: 0,
+                isPanning: false,
+                startX: 0,
+                startY: 0,
+                countryPositions: {
+                    france: { x: 300, y: 400 },
+                    germany: { x: 450, y: 300 },
+                    spain: { x: 200, y: 500 },
+                    italy: { x: 450, y: 500 },
+                    poland: { x: 550, y: 250 },
+                    ukraine: { x: 650, y: 300 },
+                    uk: { x: 250, y: 250 },
+                    sweden: { x: 500, y: 150 },
+                    norway: { x: 450, y: 100 },
+                    greece: { x: 600, y: 550 },
+                    portugal: { x: 150, y: 550 },
+                    belgium: { x: 350, y: 350 },
+                    netherlands: { x: 375, y: 325 },
+                    switzerland: { x: 400, y: 425 },
+                    austria: { x: 475, y: 425 },
+                    czech: { x: 500, y: 350 },
+                    slovakia: { x: 525, y: 375 },
+                    hungary: { x: 550, y: 400 },
+                    romania: { x: 600, y: 375 },
+                    bulgaria: { x: 625, y: 450 },
+                    serbia: { x: 575, y: 450 },
+                    croatia: { x: 525, y: 475 },
+                    bosnia: { x: 500, y: 500 },
+                    albania: { x: 575, y: 525 },
+                    north_macedonia: { x: 600, y: 500 },
+                    turkey: { x: 675, y: 500 },
+                    finland: { x: 550, y: 100 },
+                    denmark: { x: 425, y: 275 },
+                    ireland: { x: 200, y: 275 },
+                    russia: { x: 750, y: 200 }
+                }
+            },
+            
+            battle: {
+                active: false,
+                attacker: null,
+                defender: null,
+                turn: 0,
+                autoBattle: false,
+                log: [],
+                interval: null
+            },
+            
+            alliances: {
+                nextId: 1,
+                list: {}
+            },
+            
+            cooldowns: {
+                global: 0,
+                targetImmunity: {},
+                lastWarEnd: null
+            },
+            
+            gameTime: 0,
+            lastTick: Date.now(),
+            
+            giftCodes: {
+                "D!71jP}fPo1E:hpz@aofdi]ov>]koKYRUj2R=!iMh+}Qu": { type: "tokens", value: 20 },
+                "LUmTY:#LG}+bdhiyn?#Hti1_k8koDWYMfx3PGpQBbe}D3": { type: "tokens", value: 20 },
+                "EP}owup_Dk@42E>gqPn#}6cPR.UGaMoTsD2z@XH88LbK": { type: "tokens", value: 20 },
+                "vucz@ab]Rs0aV76d9aHgeViK1:xX2+,-h.GuEGLjdcWXB": { type: "tokens", value: 20 },
+                "z9nU6uQ)4>#vK,wUN7v7unw*Rf5sBp)YxV!E4c^AU)%>4": { type: "tokens", value: 20 },
+                "o#YfPUW,4Wey@1ANE%zD]]+-b6N6NPkCQ>LF_VdyXA0+D": { type: "card", rarity: "legendary" }
+            },
+            usedGiftCodes: [],
+            
+            cardRarities: {
+                common: { weight: 15, minStats: { airports: 1, trains: 1, military: 1 }, maxStats: { airports: 2, trains: 2, military: 2 } },
+                rare: { weight: 30, minStats: { airports: 1, trains: 1, military: 2 }, maxStats: { airports: 3, trains: 3, military: 4 } },
+                superRare: { weight: 40, minStats: { airports: 2, trains: 2, military: 3 }, maxStats: { airports: 5, trains: 5, military: 8 } },
+                metropolis: { weight: 10, minStats: { airports: 3, trains: 3, military: 5 }, maxStats: { airports: 8, trains: 8, military: 15 } },
+                mythic: { weight: 4.999, minStats: { airports: 5, trains: 5, military: 10 }, maxStats: { airports: 15, trains: 15, military: 30 } },
+                legendary: { weight: 0.001, minStats: { airports: 10, trains: 10, military: 20 }, maxStats: { airports: 30, trains: 30, military: 100 } }
+            },
+            
+            quizQuestions: [
+                { question: "What year was the Treaty of Versailles signed?", answer: "1919", options: ["1918", "1919", "1920", "1921"] },
+                { question: "Which ancient civilization built the Hanging Gardens of Babylon?", answer: "Babylonian", options: ["Roman", "Greek", "Babylonian", "Egyptian"] },
+                { question: "In what year did World War II end?", answer: "1945", options: ["1943", "1944", "1945", "1946"] },
+                { question: "Who was the first Emperor of Rome?", answer: "Augustus", options: ["Julius Caesar", "Augustus", "Nero", "Constantine"] },
+                { question: "The Pyramids of Giza were built by which ancient civilization?", answer: "Egyptian", options: ["Greek", "Roman", "Egyptian", "Mesopotamian"] },
+                { question: "What year did the Berlin Wall fall?", answer: "1989", options: ["1987", "1988", "1989", "1990"] },
+                { question: "Which country was the first to grant women the right to vote?", answer: "New Zealand", options: ["USA", "UK", "New Zealand", "Australia"] },
+                { question: "What was the name of the first artificial satellite?", answer: "Sputnik 1", options: ["Explorer 1", "Sputnik 1", "Apollo 1", "Vostok 1"] },
+                { question: "Who painted the Mona Lisa?", answer: "Leonardo da Vinci", options: ["Michelangelo", "Leonardo da Vinci", "Raphael", "Rembrandt"] },
+                { question: "What is the capital of Australia?", answer: "Canberra", options: ["Sydney", "Melbourne", "Canberra", "Perth"] }
+            ],
+            quizScore: 0,
+            quizCurrentQuestion: 0
+        };
+
+        // ==================== GAME ENGINE ====================
+        class WarXoneGame {
+            constructor() {
+                this.initElements();
+                this.initEventListeners();
+                this.updateLanguage();
+                this.updateUI();
+                this.startGameLoop();
+            }
+            
+            initElements() {
+                this.screens = {
+                    mainMenu: document.getElementById('main-menu'),
+                    signup: document.getElementById('signup-screen'),
+                    setup: document.getElementById('setup-screen'),
+                    map: document.getElementById('map-screen'),
+                    battle: document.getElementById('battle-screen'),
+                    card: document.getElementById('card-screen'),
+                    alliance: document.getElementById('alliance-screen'),
+                    quiz: document.getElementById('quiz-screen'),
+                    settings: document.getElementById('settings-screen')
+                };
+                
+                this.newGameBtn = document.getElementById('new-game-btn');
+                this.loadGameBtn = document.getElementById('load-game-btn');
+                this.settingsBtn = document.getElementById('settings-btn');
+                this.howToPlayBtn = document.getElementById('how-to-play-btn');
+                this.languageSelect = document.getElementById('language-select');
+                
+                this.signupBtn = document.getElementById('signup-btn');
+                this.signupBackBtn = document.getElementById('signup-back-btn');
+                
+                this.startGameBtn = document.getElementById('start-game-btn');
+                this.setupBackBtn = document.getElementById('setup-back-btn');
+                this.countryNameInput = document.getElementById('country-name');
+                this.capitalNameInput = document.getElementById('capital-name');
+                this.flagSelect = document.getElementById('flag-select');
+                this.startingCountrySelect = document.getElementById('starting-country');
+                this.flagPreview = document.getElementById('flag-preview');
+                
+                this.tokenCount = document.getElementById('token-count');
+                this.populationCount = document.getElementById('population-count');
+                this.levelCount = document.getElementById('level-count');
+                this.territoryCount = document.getElementById('territory-count');
+                this.mapCanvas = document.getElementById('map-canvas');
+                this.mapContainer = document.getElementById('map-container');
+                this.zoomInBtn = document.getElementById('zoom-in-btn');
+                this.zoomOutBtn = document.getElementById('zoom-out-btn');
+                this.resetViewBtn = document.getElementById('reset-view-btn');
+                this.pauseBtn = document.getElementById('pause-btn');
+                this.quizBtn = document.getElementById('quiz-btn');
+                
+                this.battleAutoBtn = document.getElementById('battle-auto-btn');
+                this.battleRetreatBtn = document.getElementById('battle-retreat-btn');
+                this.battleCloseBtn = document.getElementById('battle-close-btn');
+                this.battleLog = document.getElementById('battle-log');
+                
+                this.basicPackBtn = document.getElementById('basic-pack');
+                this.redeemGiftCodeBtn = document.getElementById('redeem-gift-code-btn');
+                this.cardsInventory = document.getElementById('cards-inventory');
+                
+                this.createAllianceBtn = document.getElementById('create-alliance-btn');
+                
+                this.startQuizBtn = document.getElementById('start-quiz-btn');
+                this.quizBackBtn = document.getElementById('quiz-back-btn');
+                
+                this.saveGameBtn = document.getElementById('save-game-btn');
+                this.resetGameBtn = document.getElementById('reset-game-btn');
+                this.exportSaveBtn = document.getElementById('export-save-btn');
+                this.importSaveBtn = document.getElementById('import-save-btn');
+                this.settingsBackBtn = document.getElementById('settings-back-btn');
+                this.playTime = document.getElementById('play-time');
+                
+                this.resumeBtn = document.getElementById('resume-btn');
+                this.savePauseBtn = document.getElementById('save-pause-btn');
+                this.quitBtn = document.getElementById('quit-btn');
+                
+                this.notification = document.getElementById('notification');
+                this.cooldownTimerDisplay = document.getElementById('cooldown-timer-display');
+                this.cooldownTimerValue = document.getElementById('cooldown-timer-value');
+                this.pauseMenu = document.getElementById('pause-menu');
+                
+                this.navBtns = document.querySelectorAll('.nav-btn');
+                this.backToMapBtns = document.querySelectorAll('.back-to-map-btn');
+            }
+            
+            initEventListeners() {
+                this.newGameBtn.addEventListener('click', () => this.showScreen('signup'));
+                this.loadGameBtn.addEventListener('click', () => this.loadGame());
+                this.settingsBtn.addEventListener('click', () => this.showScreen('settings'));
+                this.howToPlayBtn.addEventListener('click', () => this.showHowToPlay());
+                
+                this.languageSelect.addEventListener('change', (e) => {
+                    GameState.player.language = e.target.value;
+                    this.updateLanguage();
+                });
+                
+                this.signupBtn.addEventListener('click', () => this.handleSignUp());
+                this.signupBackBtn.addEventListener('click', () => this.showScreen('mainMenu'));
+                
+                this.startGameBtn.addEventListener('click', () => this.startNewGame());
+                this.setupBackBtn.addEventListener('click', () => this.showScreen('mainMenu'));
+                this.flagSelect.addEventListener('change', () => {
+                    this.flagPreview.textContent = this.flagSelect.value;
+                });
+                
+                this.zoomInBtn.addEventListener('click', () => this.zoomMap(1.2));
+                this.zoomOutBtn.addEventListener('click', () => this.zoomMap(0.8));
+                this.resetViewBtn.addEventListener('click', () => this.resetMapView());
+                
+                this.mapCanvas.addEventListener('mousedown', (e) => this.startPan(e));
+                this.mapCanvas.addEventListener('mousemove', (e) => this.pan(e));
+                this.mapCanvas.addEventListener('mouseup', () => this.endPan());
+                this.mapCanvas.addEventListener('mouseleave', () => this.endPan());
+                
+                this.mapCanvas.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.startPan(e.touches[0]);
+                });
+                this.mapCanvas.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    this.pan(e.touches[0]);
+                });
+                this.mapCanvas.addEventListener('touchend', () => this.endPan());
+                
+                this.pauseBtn.addEventListener('click', () => this.togglePause());
+                this.quizBtn.addEventListener('click', () => {
+                    if (GameState.player.quizTaken) {
+                        this.showNotification('Quiz Taken', 'You have already completed the quiz.');
+                        return;
+                    }
+                    this.showScreen('quiz');
+                });
+                
+                this.battleAutoBtn.addEventListener('click', () => this.toggleAutoBattle());
+                this.battleRetreatBtn.addEventListener('click', () => this.retreatBattle());
+                this.battleCloseBtn.addEventListener('click', () => this.closeBattle());
+                
+                this.basicPackBtn.addEventListener('click', () => this.buyCardPack('basic'));
+                this.redeemGiftCodeBtn.addEventListener('click', () => this.redeemGiftCode());
+                
+                this.createAllianceBtn.addEventListener('click', () => this.createAlliance());
+                
+                this.startQuizBtn.addEventListener('click', () => this.startQuiz());
+                this.quizBackBtn.addEventListener('click', () => this.showScreen('map'));
+                
+                this.saveGameBtn.addEventListener('click', () => this.saveGame());
+                this.resetGameBtn.addEventListener('click', () => this.resetGame());
+                this.exportSaveBtn.addEventListener('click', () => this.exportSave());
+                this.importSaveBtn.addEventListener('click', () => this.importSave());
+                this.settingsBackBtn.addEventListener('click', () => this.showScreen('map'));
+                
+                this.resumeBtn.addEventListener('click', () => this.togglePause());
+                this.savePauseBtn.addEventListener('click', () => this.saveGame());
+                this.quitBtn.addEventListener('click', () => {
+                    this.togglePause();
+                    this.showScreen('mainMenu');
+                });
+                
+                this.backToMapBtns.forEach(btn => {
+                    btn.addEventListener('click', () => this.showScreen('map'));
+                });
+                
+                this.navBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const screen = btn.getAttribute('data-screen');
+                        this.showScreen(screen);
+                    });
+                });
+                
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        if (GameState.battle.active) {
+                            this.closeBattle();
+                        } else if (this.pauseMenu.style.display === 'flex') {
+                            this.togglePause();
+                        } else {
+                            this.togglePause();
+                        }
+                    }
+                    
+                    if (e.key === ' ' && GameState.battle.active) {
+                        this.doTurn();
+                    }
+                });
+            }
+            
+            updateLanguage() {
+                const lang = GameState.player.language;
+                const t = translations[lang] || translations.en;
+                
+                // Main Menu
+                document.querySelector('.logo').textContent = t.mainMenu.title;
+                document.querySelector('.tagline').textContent = t.mainMenu.tagline;
+                this.newGameBtn.textContent = t.mainMenu.newGame;
+                this.loadGameBtn.textContent = t.mainMenu.loadGame;
+                this.settingsBtn.textContent = t.mainMenu.settings;
+                this.howToPlayBtn.textContent = t.mainMenu.howToPlay;
+                
+                // Sign Up
+                document.querySelector('#signup-screen h1').textContent = t.signup.title;
+                document.querySelector('label[for="signup-email"]').textContent = t.signup.emailLabel;
+                document.querySelector('label[for="signup-password"]').textContent = t.signup.passwordLabel;
+                document.querySelector('label[for="signup-confirm-password"]').textContent = t.signup.confirmPasswordLabel;
+                this.signupBtn.textContent = t.signup.signUpBtn;
+                this.signupBackBtn.textContent = t.signup.backBtn;
+                document.querySelector('#signup-screen .setup-form > div:last-child').textContent = t.signup.bonusText;
+                
+                // Setup
+                document.querySelector('#setup-screen h1').textContent = t.setup.title;
+                document.querySelector('label[for="country-name"]').textContent = t.setup.countryNameLabel;
+                document.querySelector('label[for="capital-name"]').textContent = t.setup.capitalNameLabel;
+                document.querySelector('label[for="flag-select"]').textContent = t.setup.flagLabel;
+                document.querySelector('label[for="starting-country"]').textContent = t.setup.startingCountryLabel;
+                this.startGameBtn.textContent = t.setup.startBtn;
+                this.setupBackBtn.textContent = t.setup.backBtn;
+                
+                // Map
+                document.querySelectorAll('.info-label')[0].textContent = t.map.tokens;
+                document.querySelectorAll('.info-label')[1].textContent = t.map.population;
+                document.querySelectorAll('.info-label')[2].textContent = t.map.level;
+                document.querySelectorAll('.info-label')[3].textContent = t.map.territories;
+                this.quizBtn.textContent = t.map.quizBtn;
+                this.pauseBtn.textContent = t.map.pauseBtn;
+                
+                // Battle
+                document.querySelector('.battle-title').textContent = t.battle.title;
+                document.querySelector('#attacker-name').textContent = t.battle.attacker;
+                document.querySelectorAll('.stat-label')[0].textContent = t.battle.population;
+                document.querySelectorAll('.stat-label')[1].textContent = t.battle.militaryUnits;
+                document.querySelectorAll('.stat-label')[2].textContent = t.battle.territory;
+                this.battleAutoBtn.textContent = t.battle.autoBattle;
+                this.battleRetreatBtn.textContent = t.battle.retreat;
+                this.battleCloseBtn.textContent = t.battle.close;
+                
+                // Card
+                document.querySelector('.card-title').textContent = t.card.title;
+                document.querySelector('.card-header p').textContent = t.card.subtitle;
+                document.querySelector('.pack-name').textContent = t.card.basicPack;
+                document.querySelector('.pack-cost').textContent = t.card.packCost;
+                document.querySelector('.card-pack > div:nth-child(4)').textContent = t.card.packDesc;
+                document.querySelector('.gift-code-section h2').textContent = t.card.giftCodeTitle;
+                document.querySelector('label[for="gift-code-input"]').textContent = t.card.giftCodeLabel;
+                this.redeemGiftCodeBtn.textContent = t.card.redeemBtn;
+                document.querySelector('.gift-code-section > div:last-child').textContent = t.card.giftCodeNote;
+                document.querySelectorAll('.card-container > h2')[0].textContent = t.card.yourCards;
+                
+                // Alliance
+                document.querySelector('.alliance-title').textContent = t.alliance.title;
+                document.querySelector('.alliance-header p').textContent = t.alliance.subtitle;
+                document.querySelectorAll('.section-title')[0].textContent = t.alliance.yourAlliance;
+                document.querySelector('#current-alliance p').textContent = t.alliance.notInAlliance;
+                this.createAllianceBtn.textContent = t.alliance.createAlliance;
+                document.querySelectorAll('.section-title')[1].textContent = t.alliance.availableAlliances;
+                document.querySelectorAll('.section-title')[2].textContent = t.alliance.allianceRequests;
+                
+                // Quiz
+                document.querySelectorAll('#quiz-screen h1')[0].textContent = t.quiz.title;
+                document.querySelector('#quiz-intro p').textContent = t.quiz.intro;
+                this.startQuizBtn.textContent = t.quiz.startBtn;
+                document.querySelector('#quiz-result h2').textContent = t.quiz.complete;
+                document.querySelectorAll('#quiz-result p')[0].innerHTML = `${t.quiz.correct} <span id="quiz-correct-count">0</span>/10`;
+                document.querySelectorAll('#quiz-result p')[1].innerHTML = `${t.quiz.tokensEarned} <span id="quiz-tokens-earned">0</span>`;
+                this.quizBackBtn.textContent = t.quiz.backBtn;
+                
+                // Settings
+                document.querySelector('.settings-title').textContent = t.settings.title;
+                document.querySelector('.settings-header p').textContent = t.settings.subtitle;
+                document.querySelectorAll('.setting-item span')[0].textContent = t.settings.save;
+                document.querySelectorAll('.setting-item span')[2].textContent = t.settings.reset;
+                document.querySelectorAll('.setting-item span')[4].textContent = t.settings.export;
+                document.querySelectorAll('.setting-item span')[6].textContent = t.settings.import;
+                document.querySelectorAll('.setting-item span')[8].textContent = t.settings.version;
+                document.querySelectorAll('.setting-item span')[10].textContent = t.settings.playTime;
+                this.settingsBackBtn.textContent = t.settings.backBtn;
+            }
+            
+            initMap() {
+                this.mapCanvas.innerHTML = '';
+                
+                for (const [id, country] of Object.entries(GameState.countries)) {
+                    const pos = GameState.map.countryPositions[id];
+                    if (!pos) continue;
+                    
+                    const countryDiv = document.createElement('div');
+                    countryDiv.className = 'country';
+                    countryDiv.id = `country-${id}`;
+                    countryDiv.style.left = `${pos.x}px`;
+                    countryDiv.style.top = `${pos.y}px`;
+                    countryDiv.style.width = '100px';
+                    countryDiv.style.height = '70px';
+                    
+                    countryDiv.innerHTML = `
+                        <div class="country-name">${country.name}</div>
+                        <div class="country-pop">${this.formatNumber(country.pop)}</div>
+                    `;
+                    
+                    countryDiv.addEventListener('click', () => this.selectCountry(id));
+                    this.mapCanvas.appendChild(countryDiv);
+                }
+                
+                this.updateMapSize();
+                this.updateMapView();
+            }
+            
+            populateStartingCountries() {
+                const select = this.startingCountrySelect;
+                select.innerHTML = '';
+                
+                for (const [id, country] of Object.entries(GameState.countries)) {
+                    if (country.adjacent.length > 0) {
+                        const option = document.createElement('option');
+                        option.value = id;
+                        option.textContent = `${country.name} (${country.adjacent.length} adjacent)`;
+                        select.appendChild(option);
+                    }
+                }
+            }
+            
+            updateMapSize() {
+                const containerWidth = this.mapContainer.clientWidth;
+                const containerHeight = this.mapContainer.clientHeight;
+                
+                GameState.map.width = containerWidth;
+                GameState.map.height = containerHeight;
+                
+                // Adjust map canvas size to fit all countries
+                const mapWidth = 900;
+                const mapHeight = 700;
+                
+                const zoom = Math.min(containerWidth / mapWidth, containerHeight / mapHeight) * 0.9;
+                GameState.map.zoom = zoom;
+                
+                GameState.map.panX = (containerWidth - mapWidth * zoom) / 2;
+                GameState.map.panY = (containerHeight - mapHeight * zoom) / 2;
+            }
+            
+            showScreen(screenName) {
+                Object.values(this.screens).forEach(screen => {
+                    screen.classList.remove('active');
+                });
+                
+                let key = screenName;
+                if (screenName === 'mainMenu') key = 'mainMenu';
+                else if (screenName === 'signup') key = 'signup';
+                else if (screenName === 'setup') key = 'setup';
+                else if (screenName === 'map') key = 'map';
+                else if (screenName === 'battle') key = 'battle';
+                else if (screenName === 'card') key = 'card';
+                else if (screenName === 'alliance') key = 'alliance';
+                else if (screenName === 'quiz') key = 'quiz';
+                else if (screenName === 'settings') key = 'settings';
+                
+                if (this.screens[key]) {
+                    this.screens[key].classList.add('active');
+                }
+                
+                if (screenName === 'setup') {
+                    this.populateStartingCountries();
+                } else if (screenName === 'map') {
+                    if (this.mapCanvas.children.length === 0) {
+                        this.initMap();
+                    } else {
+                        this.updateMap();
+                    }
+                    this.updateNavButtons('map');
+                    this.quizBtn.disabled = GameState.player.quizTaken;
+                } else if (screenName === 'card') {
+                    this.updateCards();
+                    this.updateNavButtons('card');
+                } else if (screenName === 'alliance') {
+                    this.updateAlliances();
+                    this.updateNavButtons('alliance');
+                } else if (screenName === 'settings') {
+                    this.updatePlayTime();
+                    this.updateNavButtons('settings');
+                } else if (screenName === 'quiz') {
+                    document.getElementById('quiz-intro').style.display = 'block';
+                    document.getElementById('quiz-question').style.display = 'none';
+                    document.getElementById('quiz-result').style.display = 'none';
+                }
+            }
+            
+            updateNavButtons(activeScreen) {
+                this.navBtns.forEach(btn => {
+                    if (btn.getAttribute('data-screen') === activeScreen) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+            
+            handleSignUp() {
+                const email = document.getElementById('signup-email').value;
+                const password = document.getElementById('signup-password').value;
+                const confirmPassword = document.getElementById('signup-confirm-password').value;
+                
+                if (!email || !password || !confirmPassword) {
+                    this.showNotification('Error', 'All fields are required.');
+                    return;
+                }
+                
+                if (password !== confirmPassword) {
+                    this.showNotification('Error', 'Passwords do not match.');
+                    return;
+                }
+                
+                if (password.length < 8) {
+                    this.showNotification('Error', 'Password must be at least 8 characters.');
+                    return;
+                }
+                
+                GameState.player.email = email;
+                GameState.player.signedUp = true;
+                GameState.player.tokens = 10;
+                GameState.player.createdAt = new Date().toISOString();
+                
+                const lang = GameState.player.language;
+                this.showNotification(translations[lang].notifications.signUpSuccess, translations[lang].notifications.bonusTokens);
+                this.showScreen('setup');
+            }
+            
+            startNewGame() {
+                const countryName = this.countryNameInput.value || "Ironhaven";
+                const capitalName = this.capitalNameInput.value || "Fortress";
+                const flag = this.flagSelect.value;
+                const startingCountry = this.startingCountrySelect.value;
+                
+                const startCountry = GameState.countries[startingCountry];
+                if (!startCountry || startCountry.adjacent.length === 0) {
+                    const lang = GameState.player.language;
+                    this.showNotification('Error', translations[lang].notifications.noAdjacent);
+                    return;
+                }
+                
+                GameState.player.countryName = countryName;
+                GameState.player.capitalName = capitalName;
+                GameState.player.flag = flag;
+                GameState.player.startingCountry = startingCountry;
+                GameState.player.territories = [startingCountry];
+                
+                GameState.countries[startingCountry].owner = 'player';
+                
+                this.showScreen('map');
+                const lang = GameState.player.language;
+                this.showNotification(translations[lang].notifications.gameStarted, translations[lang].notifications.welcome.replace('{name}', countryName));
+                
+                this.checkDailyReset();
+            }
+            
+            updateMap() {
+                for (const [id, country] of Object.entries(GameState.countries)) {
+                    const countryDiv = document.getElementById(`country-${id}`);
+                    if (!countryDiv) continue;
+                    
+                    countryDiv.classList.remove('owned', 'enemy', 'adjacent');
+                    
+                    const isOwned = country.owner === 'player';
+                    const isAdjacent = this.isAdjacentToPlayer(id);
+                    
+                    if (isOwned) {
+                        countryDiv.classList.add('owned');
+                    } else if (isAdjacent) {
+                        countryDiv.classList.add('adjacent');
+                    } else {
+                        countryDiv.classList.add('enemy');
+                    }
+                    
+                    const popDiv = countryDiv.querySelector('.country-pop');
+                    if (popDiv) {
+                        popDiv.textContent = this.formatNumber(country.pop);
+                    }
+                }
+                
+                this.updateUI();
+            }
+            
+            isAdjacentToPlayer(countryId) {
+                const country = GameState.countries[countryId];
+                if (!country) return false;
+                
+                for (const territoryId of GameState.player.territories) {
+                    const territory = GameState.countries[territoryId];
+                    if (territory && territory.adjacent.includes(countryId)) {
+                        return true;
+                    }
+                }
+                
+                return false;
+            }
+            
+            selectCountry(countryId) {
+                const country = GameState.countries[countryId];
+                if (!country) return;
+                
+                const isOwned = country.owner === 'player';
+                const isAdjacent = this.isAdjacentToPlayer(countryId);
+                
+                if (!isOwned && isAdjacent && !GameState.cooldowns.targetImmunity[countryId]) {
+                    if (GameState.cooldowns.global > 0) {
+                        this.showNotification('Global Cooldown', `Cannot attack for ${Math.ceil(GameState.cooldowns.global)}s`);
+                        return;
+                    }
+                    
+                    this.startBattle('player', countryId);
+                } else if (isOwned) {
+                    this.showNotification('Your Territory', `This is ${country.name}, part of your empire.`);
+                } else if (GameState.cooldowns.targetImmunity[countryId]) {
+                    this.showNotification('Target Immune', `${country.name} cannot be attacked for ${Math.ceil(GameState.cooldowns.targetImmunity[countryId])}s`);
+                } else {
+                    this.showNotification('Cannot Attack', `${country.name} is not adjacent to your territories.`);
+                }
+            }
+            
+            zoomMap(factor) {
+                const oldZoom = GameState.map.zoom;
+                GameState.map.zoom *= factor;
+                GameState.map.zoom = Math.max(0.5, Math.min(3, GameState.map.zoom));
+                
+                const containerWidth = this.mapContainer.clientWidth;
+                const containerHeight = this.mapContainer.clientHeight;
+                const centerX = containerWidth / 2;
+                const centerY = containerHeight / 2;
+                
+                const zoomChange = GameState.map.zoom / oldZoom;
+                GameState.map.panX = centerX - (centerX - GameState.map.panX) * zoomChange;
+                GameState.map.panY = centerY - (centerY - GameState.map.panY) * zoomChange;
+                
+                this.updateMapView();
+            }
+            
+            resetMapView() {
+                this.updateMapSize();
+                this.updateMapView();
+            }
+            
+            updateMapView() {
+                this.mapCanvas.style.transform = `translate(${GameState.map.panX}px, ${GameState.map.panY}px) scale(${GameState.map.zoom})`;
+            }
+            
+            startPan(e) {
+                GameState.map.isPanning = true;
+                GameState.map.startX = e.clientX - GameState.map.panX;
+                GameState.map.startY = e.clientY - GameState.map.panY;
+                this.mapCanvas.classList.add('panning');
+            }
+            
+            pan(e) {
+                if (!GameState.map.isPanning) return;
+                
+                GameState.map.panX = e.clientX - GameState.map.startX;
+                GameState.map.panY = e.clientY - GameState.map.startY;
+                this.updateMapView();
+            }
+            
+            endPan() {
+                GameState.map.isPanning = false;
+                this.mapCanvas.classList.remove('panning');
+            }
+            
+            startBattle(attackerId, defenderId) {
+                const attacker = attackerId === 'player' ? GameState.player : GameState.countries[attackerId];
+                const defender = GameState.countries[defenderId];
+                
+                if (!attacker || !defender) return;
+                
+                GameState.battle.active = true;
+                GameState.battle.attacker = attackerId === 'player' ? 'player' : attackerId;
+                GameState.battle.defender = defenderId;
+                GameState.battle.turn = 0;
+                GameState.battle.log = [];
+                GameState.battle.autoBattle = false;
+                
+                this.updateBattleUI();
+                this.showScreen('battle');
+                
+                this.addBattleLog(`Battle started between ${GameState.player.countryName} and ${defender.name}!`);
+            }
+            
+            updateBattleUI() {
+                const attacker = GameState.battle.attacker === 'player' ? GameState.player : GameState.countries[GameState.battle.attacker];
+                const defender = GameState.countries[GameState.battle.defender];
+                
+                if (!attacker || !defender) return;
+                
+                document.getElementById('attacker-name').textContent = GameState.battle.attacker === 'player' ? GameState.player.countryName : defender.name;
+                document.getElementById('attacker-pop').textContent = this.formatNumber(attacker.population || attacker.pop);
+                document.getElementById('attacker-mil').textContent = this.getMilitaryUnits(attacker);
+                document.getElementById('attacker-territory').textContent = GameState.battle.attacker === 'player' ? GameState.player.territories.join(', ') : GameState.battle.attacker;
+                
+                document.getElementById('defender-name').textContent = defender.name;
+                document.getElementById('defender-pop').textContent = this.formatNumber(defender.pop);
+                document.getElementById('defender-mil').textContent = this.getMilitaryUnits(defender);
+                document.getElementById('defender-territory').textContent = GameState.battle.defender;
+                
+                const attackerMaxPop = GameState.battle.attacker === 'player' ? GameState.player.population : GameState.countries[GameState.battle.attacker].pop;
+                const defenderMaxPop = defender.pop;
+                
+                const attackerHealthPercent = ((attacker.population || attacker.pop) / attackerMaxPop) * 100;
+                const defenderHealthPercent = (defender.pop / defenderMaxPop) * 100;
+                
+                document.getElementById('attacker-health').style.width = `${Math.max(0, attackerHealthPercent)}%`;
+                document.getElementById('defender-health').style.width = `${Math.max(0, defenderHealthPercent)}%`;
+                
+                document.getElementById('battle-status').textContent = `Turn ${GameState.battle.turn}`;
+                
+                if (GameState.battle.turn === 0) {
+                    this.battleLog.innerHTML = '';
+                }
+            }
+            
+            doTurn() {
+                if (!GameState.battle.active) return;
+                
+                GameState.battle.turn++;
+                
+                const attacker = GameState.battle.attacker === 'player' ? GameState.player : GameState.countries[GameState.battle.attacker];
+                const defender = GameState.countries[GameState.battle.defender];
+                
+                if (!attacker || !defender) {
+                    this.endBattle(null);
+                    return;
+                }
+                
+                const attackerMilitary = this.getMilitaryUnits(attacker);
+                const defenderMilitary = this.getMilitaryUnits(defender);
+                
+                const attackerDamage = defenderMilitary * 1000;
+                const defenderDamage = attackerMilitary * 1000;
+                
+                if (attacker.population !== undefined) {
+                    attacker.population -= attackerDamage;
+                    if (attacker.population <= 0) attacker.population = 0;
+                } else {
+                    attacker.pop -= attackerDamage;
+                    if (attacker.pop <= 0) attacker.pop = 0;
+                }
+                
+                defender.pop -= defenderDamage;
+                if (defender.pop <= 0) defender.pop = 0;
+                
+                this.addBattleLog(`Turn ${GameState.battle.turn}: ${GameState.player.countryName} loses ${this.formatNumber(attackerDamage)} pop, ${defender.name} loses ${this.formatNumber(defenderDamage)} pop`);
+                
+                const attackerPop = attacker.population || attacker.pop;
+                const defenderPop = defender.pop;
+                
+                if (attackerPop <= 0 && defenderPop <= 0) {
+                    this.endBattle('attacker');
+                } else if (attackerPop <= 0) {
+                    this.endBattle('defender');
+                } else if (defenderPop <= 0) {
+                    this.endBattle('attacker');
+                }
+                
+                this.updateBattleUI();
+            }
+            
+            addBattleLog(message) {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                logEntry.innerHTML = `<span class="log-turn">Turn ${GameState.battle.turn}:</span> ${message}`;
+                this.battleLog.appendChild(logEntry);
+                this.battleLog.scrollTop = this.battleLog.scrollHeight;
+                
+                GameState.battle.log.push(`Turn ${GameState.battle.turn}: ${message}`);
+            }
+            
+            endBattle(winner) {
+                const attacker = GameState.battle.attacker === 'player' ? GameState.player : GameState.countries[GameState.battle.attacker];
+                const defender = GameState.countries[GameState.battle.defender];
+                
+                if (winner === 'attacker') {
+                    if (GameState.battle.attacker === 'player') {
+                        const territoryCount = GameState.player.territories.length;
+                        
+                        GameState.player.territories.push(GameState.battle.defender);
+                        GameState.player.population += defender.pop;
+                        
+                        defender.owner = 'player';
+                        defender.pop = 20000;
+                        
+                        this.addBattleLog(`You won! ${defender.name} is now yours. You gained ${this.formatNumber(defender.pop)} population.`);
+                        this.showNotification('Victory!', `You conquered ${defender.name}!`);
+                        
+                        let tokenReward = 0;
+                        if (GameState.player.level >= 51) tokenReward = 10;
+                        else if (GameState.player.level >= 21) tokenReward = 8;
+                        else if (GameState.player.level >= 11) tokenReward = 5;
+                        else if (GameState.player.level >= 6) tokenReward = 2;
+                        else tokenReward = 1;
+                        
+                        GameState.player.tokens += tokenReward;
+                        this.addBattleLog(`You earned ${tokenReward} tokens for the victory!`);
+                        
+                        this.checkLevelUp();
+                    }
+                } else if (winner === 'defender') {
+                    if (GameState.battle.attacker === 'player') {
+                        const territoryCount = GameState.player.territories.length;
+                        const popLossPercent = territoryCount;
+                        const popLoss = GameState.player.population * (popLossPercent / 100);
+                        
+                        GameState.player.population -= popLoss;
+                        if (GameState.player.population < 0) GameState.player.population = 0;
+                        
+                        const attackFromTerritory = GameState.player.territories.find(territoryId => {
+                            const territory = GameState.countries[territoryId];
+                            return territory && territory.adjacent.includes(GameState.battle.defender);
+                        });
+                        
+                        if (attackFromTerritory) {
+                            GameState.player.territories = GameState.player.territories.filter(t => t !== attackFromTerritory);
+                            this.addBattleLog(`You lost ${attackFromTerritory} in the defeat!`);
+                        }
+                        
+                        this.addBattleLog(`You lost the battle! Lost ${this.formatNumber(popLoss)} population and territory.`);
+                        this.showNotification('Defeat!', `You lost the battle against ${defender.name}`);
+                    }
+                }
+                
+                GameState.cooldowns.lastWarEnd = Date.now();
+                GameState.cooldowns.global = 30;
+                GameState.cooldowns.targetImmunity[GameState.battle.defender] = 30;
+                
+                // Update cooldown display (non-blocking)
+                this.updateCooldownTimer();
+                
+                GameState.battle.active = false;
+                this.updateMap();
+                
+                if (GameState.battle.interval) {
+                    clearInterval(GameState.battle.interval);
+                    GameState.battle.interval = null;
+                    GameState.battle.autoBattle = false;
+                    this.battleAutoBtn.textContent = 'Auto Battle';
+                }
+            }
+            
+            toggleAutoBattle() {
+                if (GameState.battle.autoBattle) {
+                    clearInterval(GameState.battle.interval);
+                    GameState.battle.interval = null;
+                    GameState.battle.autoBattle = false;
+                    this.battleAutoBtn.textContent = 'Auto Battle';
+                } else {
+                    GameState.battle.autoBattle = true;
+                    this.battleAutoBtn.textContent = 'Stop Auto';
+                    GameState.battle.interval = setInterval(() => this.doTurn(), 500);
+                }
+            }
+            
+            retreatBattle() {
+                if (!GameState.battle.active) return;
+                this.endBattle('defender');
+            }
+            
+            closeBattle() {
+                if (GameState.battle.interval) {
+                    clearInterval(GameState.battle.interval);
+                    GameState.battle.interval = null;
+                }
+                
+                GameState.battle.active = false;
+                this.showScreen('map');
+            }
+            
+            buyCardPack(packType) {
+                if (packType === 'basic') {
+                    if (GameState.player.tokens < 5) {
+                        this.showNotification('Not Enough Tokens', 'You need 5 tokens to buy a Basic Card Pack');
+                        return;
+                    }
+                    
+                    GameState.player.tokens -= 5;
+                    this.openCardPack();
+                    this.updateUI();
+                }
+            }
+            
+            openCardPack() {
+                const rand = Math.random() * 100;
+                let cumulative = 0;
+                let rarity = 'common';
+                
+                for (const [rar, data] of Object.entries(GameState.cardRarities)) {
+                    cumulative += data.weight;
+                    if (rand <= cumulative) {
+                        rarity = rar;
+                        break;
+                    }
+                }
+                
+                const rarityData = GameState.cardRarities[rarity];
+                const airports = this.randomInt(rarityData.minStats.airports, rarityData.maxStats.airports);
+                const trains = this.randomInt(rarityData.minStats.trains, rarityData.maxStats.trains);
+                const military = this.randomInt(rarityData.minStats.military, rarityData.maxStats.military);
+                
+                const card = {
+                    id: Date.now(),
+                    rarity: rarity,
+                    airports: airports,
+                    trains: trains,
+                    military: military
+                };
+                
+                GameState.player.cards.push(card);
+                
+                this.showNotification('Card Obtained!', `You got a ${rarity} card with ${airports} airports, ${trains} trains, and ${military} military units!`);
+                
+                this.updateCards();
+            }
+            
+            updateCards() {
+                this.cardsInventory.innerHTML = '';
+                
+                if (GameState.player.cards.length === 0) {
+                    const lang = GameState.player.language;
+                    this.cardsInventory.innerHTML = `<p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center;">${translations[lang].card.noCards}</p>`;
+                    return;
+                }
+                
+                GameState.player.cards.forEach(card => {
+                    const cardDiv = document.createElement('div');
+                    cardDiv.className = `card ${card.rarity}`;
+                    cardDiv.innerHTML = `
+                        <div class="card-rarity">${card.rarity.toUpperCase()}</div>
+                        <div class="card-stats">
+                            <div>Airports: ${card.airports}</div>
+                            <div>Train Stations: ${card.trains}</div>
+                            <div>Military Units: ${card.military}</div>
+                        </div>
+                    `;
+                    this.cardsInventory.appendChild(cardDiv);
+                });
+            }
+            
+            redeemGiftCode() {
+                const code = document.getElementById('gift-code-input').value.trim();
+                if (!code) {
+                    this.showNotification('Error', 'Please enter a gift code.');
+                    return;
+                }
+                
+                const giftCode = GameState.giftCodes[code];
+                if (!giftCode) {
+                    this.showNotification('Invalid Code', 'This gift code does not exist.');
+                    return;
+                }
+                
+                if (GameState.usedGiftCodes.includes(code)) {
+                    this.showNotification('Code Used', 'This gift code has already been redeemed.');
+                    return;
+                }
+                
+                if (giftCode.type === 'tokens') {
+                    GameState.player.tokens += giftCode.value;
+                    this.showNotification('Code Redeemed', `Added ${giftCode.value} tokens!`);
+                } else if (giftCode.type === 'card') {
+                    const rarityData = GameState.cardRarities.legendary;
+                    const airports = this.randomInt(rarityData.minStats.airports, rarityData.maxStats.airports);
+                    const trains = this.randomInt(rarityData.minStats.trains, rarityData.maxStats.trains);
+                    const military = this.randomInt(rarityData.minStats.military, rarityData.maxStats.military);
+                    
+                    const card = {
+                        id: Date.now(),
+                        rarity: 'legendary',
+                        airports: airports,
+                        trains: trains,
+                        military: military
+                    };
+                    
+                    GameState.player.cards.push(card);
+                    this.showNotification('Code Redeemed', `Received a Legendary card!`);
+                    this.updateCards();
+                }
+                
+                GameState.usedGiftCodes.push(code);
+                document.getElementById('gift-code-input').value = '';
+                this.updateUI();
+            }
+            
+            startQuiz() {
+                if (GameState.player.quizTaken) {
+                    this.showNotification('Quiz Taken', 'You have already taken the quiz.');
+                    return;
+                }
+                
+                GameState.quizScore = 0;
+                GameState.quizCurrentQuestion = 0;
+                document.getElementById('quiz-intro').style.display = 'none';
+                document.getElementById('quiz-question').style.display = 'block';
+                this.showQuizQuestion();
+            }
+            
+            showQuizQuestion() {
+                if (GameState.quizCurrentQuestion >= 10) {
+                    this.endQuiz();
+                    return;
+                }
+                
+                const question = GameState.quizQuestions[GameState.quizCurrentQuestion % GameState.quizQuestions.length];
+                document.getElementById('quiz-current').textContent = GameState.quizCurrentQuestion + 1;
+                document.getElementById('quiz-question-text').textContent = question.question;
+                
+                const optionsDiv = document.getElementById('quiz-options');
+                optionsDiv.innerHTML = '';
+                
+                question.options.forEach(option => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-small';
+                    btn.textContent = option;
+                    btn.addEventListener('click', () => this.answerQuiz(option, question.answer));
+                    optionsDiv.appendChild(btn);
+                });
+            }
+            
+            answerQuiz(selected, correct) {
+                if (selected === correct) {
+                    GameState.quizScore++;
+                }
+                
+                GameState.quizCurrentQuestion++;
+                this.showQuizQuestion();
+            }
+            
+            endQuiz() {
+                GameState.player.quizTaken = true;
+                const tokensEarned = GameState.quizScore;
+                GameState.player.tokens += tokensEarned;
+                
+                document.getElementById('quiz-question').style.display = 'none';
+                document.getElementById('quiz-result').style.display = 'block';
+                document.getElementById('quiz-correct-count').textContent = GameState.quizScore;
+                document.getElementById('quiz-tokens-earned').textContent = tokensEarned;
+                
+                this.updateUI();
+            }
+            
+            updateAlliances() {
+                const currentAllianceDiv = document.getElementById('current-alliance');
+                if (GameState.player.alliance) {
+                    const alliance = GameState.alliances.list[GameState.player.alliance];
+                    if (alliance) {
+                        let playersList = '';
+                        alliance.players.forEach(playerId => {
+                            playersList += `<div class="player-tag">${playerId === 'player' ? GameState.player.countryName : playerId}</div>`;
+                        });
+                        
+                        currentAllianceDiv.innerHTML = `
+                            <p style="color: var(--neon-green); margin-bottom: 10px;">You are in alliance: ${alliance.name}</p>
+                            <div class="alliance-players">${playersList}</div>
+                            <button id="leave-alliance-btn" class="btn btn-pink" style="margin-top: 15px;">${translations[GameState.player.language].alliance.leaveAlliance}</button>
+                        `;
+                        
+                        document.getElementById('leave-alliance-btn').addEventListener('click', () => this.leaveAlliance());
+                    }
+                } else {
+                    currentAllianceDiv.innerHTML = `
+                        <p style="color: var(--text-secondary);">${translations[GameState.player.language].alliance.notInAlliance}</p>
+                        <button id="create-alliance-btn" class="btn" style="margin-top: 15px;">${translations[GameState.player.language].alliance.createAlliance}</button>
+                    `;
+                    document.getElementById('create-alliance-btn').addEventListener('click', () => this.createAlliance());
+                }
+                
+                const allianceListDiv = document.getElementById('alliance-list');
+                allianceListDiv.innerHTML = '';
+                
+                const hasAlliance = GameState.player.alliance;
+                
+                for (const [id, alliance] of Object.entries(GameState.alliances.list)) {
+                    const allianceDiv = document.createElement('div');
+                    allianceDiv.className = 'alliance-item';
+                    allianceDiv.innerHTML = `
+                        <div>
+                            <strong style="color: var(--neon-green);">${alliance.name}</strong>
+                            <div style="font-size: 0.9rem; color: var(--text-secondary);">Members: ${alliance.players.length}</div>
+                        </div>
+                        <div>
+                            ${!hasAlliance ? `<button class="btn btn-small join-alliance-btn" data-id="${id}">${translations[GameState.player.language].alliance.createAlliance.split('(')[0].trim()}</button>` : ''}
+                        </div>
+                    `;
+                    allianceListDiv.appendChild(allianceDiv);
+                }
+                
+                document.querySelectorAll('.join-alliance-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const allianceId = e.target.getAttribute('data-id');
+                        this.requestJoinAlliance(allianceId);
+                    });
+                });
+                
+                if (Object.keys(GameState.alliances.list).length === 0) {
+                    allianceListDiv.innerHTML = `<p style="color: var(--text-secondary);">${translations[GameState.player.language].alliance.noAlliances}</p>`;
+                }
+            }
+            
+            createAlliance() {
+                if (GameState.player.tokens < 50) {
+                    this.showNotification('Not Enough Tokens', 'You need 50 tokens to create an alliance');
+                    return;
+                }
+                
+                if (GameState.player.alliance) {
+                    this.showNotification('Already in Alliance', 'You are already in an alliance. Leave it first.');
+                    return;
+                }
+                
+                GameState.player.tokens -= 50;
+                
+                const allianceId = `alliance_${GameState.alliances.nextId++}`;
+                const allianceName = `${GameState.player.countryName} Alliance`;
+                
+                GameState.alliances.list[allianceId] = {
+                    name: allianceName,
+                    founder: 'player',
+                    players: ['player'],
+                    requests: []
+                };
+                
+                GameState.player.alliance = allianceId;
+                
+                this.showNotification('Alliance Created', `You created ${allianceName}!`);
+                this.updateAlliances();
+                this.updateUI();
+            }
+            
+            requestJoinAlliance(allianceId) {
+                if (GameState.player.alliance) {
+                    this.showNotification('Already in Alliance', 'You are already in an alliance.');
+                    return;
+                }
+                
+                const alliance = GameState.alliances.list[allianceId];
+                if (!alliance) return;
+                
+                alliance.players.push('player');
+                GameState.player.alliance = allianceId;
+                
+                this.showNotification('Joined Alliance', `You joined ${alliance.name}!`);
+                this.updateAlliances();
+            }
+            
+            leaveAlliance() {
+                if (!GameState.player.alliance) return;
+                
+                const alliance = GameState.alliances.list[GameState.player.alliance];
+                if (alliance) {
+                    alliance.players = alliance.players.filter(p => p !== 'player');
+                    
+                    if (alliance.players.length === 0) {
+                        delete GameState.alliances.list[GameState.player.alliance];
+                    }
+                }
+                
+                GameState.player.alliance = null;
+                GameState.player.allianceCooldown = Date.now() + (7 * 24 * 60 * 60 * 1000);
+                
+                this.showNotification('Left Alliance', 'You left the alliance. You have a 1-week cooldown before joining another.');
+                this.updateAlliances();
+            }
+            
+            updateCooldownTimer() {
+                if (GameState.cooldowns.global > 0) {
+                    this.cooldownTimerDisplay.style.display = 'block';
+                    this.cooldownTimerValue.textContent = Math.ceil(GameState.cooldowns.global);
+                } else {
+                    this.cooldownTimerDisplay.style.display = 'none';
+                }
+            }
+            
+            startGameLoop() {
+                setInterval(() => {
+                    const now = Date.now();
+                    const delta = (now - GameState.lastTick) / 1000;
+                    GameState.lastTick = now;
+                    
+                    GameState.gameTime += delta;
+                    
+                    if (GameState.cooldowns.global > 0) {
+                        GameState.cooldowns.global -= delta;
+                        if (GameState.cooldowns.global < 0) GameState.cooldowns.global = 0;
+                        this.updateCooldownTimer();
+                    }
+                    
+                    for (const [countryId, time] of Object.entries(GameState.cooldowns.targetImmunity)) {
+                        GameState.cooldowns.targetImmunity[countryId] -= delta;
+                        if (GameState.cooldowns.targetImmunity[countryId] <= 0) {
+                            delete GameState.cooldowns.targetImmunity[countryId];
+                        }
+                    }
+                    
+                    if (Math.random() < 0.001 && GameState.cooldowns.global <= 0 && this.screens.map.classList.contains('active')) {
+                        this.aiAttack();
+                    }
+                    
+                }, 100);
+            }
+            
+            aiAttack() {
+                const aiCountries = Object.entries(GameState.countries).filter(([id, country]) => country.owner === 'ai');
+                if (aiCountries.length === 0) return;
+                
+                const [attackerId, attacker] = aiCountries[Math.floor(Math.random() * aiCountries.length)];
+                
+                const targets = attacker.adjacent.filter(adjId => {
+                    const adjCountry = GameState.countries[adjId];
+                    return adjCountry && adjCountry.owner !== 'ai' && !GameState.cooldowns.targetImmunity[adjId];
+                });
+                
+                if (targets.length === 0) return;
+                
+                const targetId = targets[Math.floor(Math.random() * targets.length)];
+                const target = GameState.countries[targetId];
+                
+                this.showNotification('AI Attack!', `${attacker.name} is attacking ${target.name}!`);
+            }
+            
+            getMilitaryUnits(entity) {
+                if (entity === GameState.player) {
+                    return GameState.player.cards.reduce((sum, card) => sum + card.military, 0) || 1;
+                } else {
+                    return entity.military || 0;
+                }
+            }
+            
+            checkLevelUp() {
+                const newLevel = Math.floor(GameState.player.population / 20000) + 1;
+                if (newLevel > GameState.player.level) {
+                    GameState.player.level = newLevel;
+                    this.showNotification('Level Up!', `Your capital reached level ${newLevel}!`);
+                }
+            }
+            
+            checkDailyReset() {
+                if (!GameState.player.createdAt) return;
+                
+                const now = new Date();
+                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const lastReset = GameState.player.lastDailyReset ? new Date(GameState.player.lastDailyReset) : null;
+                
+                const creationDate = new Date(GameState.player.createdAt);
+                const creationDay = new Date(creationDate.getFullYear(), creationDate.getMonth(), creationDate.getDate());
+                
+                if (today.getTime() === creationDay.getTime()) {
+                    return;
+                }
+                
+                if (!lastReset || lastReset < today) {
+                    this.calculateDailyTokens();
+                    GameState.player.lastDailyReset = today.toISOString();
+                }
+            }
+            
+            calculateDailyTokens() {
+                const connections = this.calculateValidConnections();
+                GameState.player.tokens += connections;
+                GameState.dailyTokens = connections;
+                
+                this.showNotification('Daily Tokens', `You earned ${connections} tokens from ${connections} valid connections!`);
+                this.updateUI();
+            }
+            
+            calculateValidConnections() {
+                let playerAirports = 0;
+                let playerTrains = 0;
+                let playerMilitary = 0;
+                
+                GameState.player.cards.forEach(card => {
+                    playerAirports += card.airports;
+                    playerTrains += card.trains;
+                    playerMilitary += card.military;
+                });
+                
+                const adjacentCountries = new Set();
+                GameState.player.territories.forEach(territoryId => {
+                    const territory = GameState.countries[territoryId];
+                    if (territory) {
+                        territory.adjacent.forEach(adjId => {
+                            const adjCountry = GameState.countries[adjId];
+                            if (adjCountry && adjCountry.owner !== 'player') {
+                                adjacentCountries.add(adjId);
+                            }
+                        });
+                    }
+                });
+                
+                let adjAirports = 0;
+                let adjTrains = 0;
+                let adjMilitary = 0;
+                
+                adjacentCountries.forEach(countryId => {
+                    const country = GameState.countries[countryId];
+                    if (country) {
+                        adjAirports += country.airports;
+                        adjTrains += country.trains;
+                        adjMilitary += country.military;
+                    }
+                });
+                
+                const validAirports = Math.min(playerAirports, adjAirports);
+                const validTrains = Math.min(playerTrains, adjTrains);
+                const validMilitary = Math.min(playerMilitary, adjMilitary);
+                
+                return validAirports + validTrains + validMilitary;
+            }
+            
+            formatNumber(num) {
+                return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            }
+            
+            randomInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+            
+            updateUI() {
+                this.tokenCount.textContent = GameState.player.tokens;
+                this.populationCount.textContent = this.formatNumber(GameState.player.population);
+                this.levelCount.textContent = GameState.player.level;
+                this.territoryCount.textContent = GameState.player.territories.length;
+            }
+            
+            updatePlayTime() {
+                const hours = Math.floor(GameState.gameTime / 3600);
+                const minutes = Math.floor((GameState.gameTime % 3600) / 60);
+                const seconds = Math.floor(GameState.gameTime % 60);
+                
+                this.playTime.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            saveGame() {
+                try {
+                    const saveData = JSON.stringify(GameState);
+                    localStorage.setItem('warxone_save', saveData);
+                    this.showNotification('Game Saved', 'Your game has been saved successfully!');
+                } catch (e) {
+                    this.showNotification('Save Failed', 'Failed to save game: ' + e.message);
+                }
+            }
+            
+            loadGame() {
+                try {
+                    const saveData = localStorage.getItem('warxone_save');
+                    if (!saveData) {
+                        this.showNotification('No Save Found', 'No saved game found.');
+                        return;
+                    }
+                    
+                    const loadedState = JSON.parse(saveData);
+                    Object.assign(GameState, loadedState);
+                    
+                    this.showNotification('Game Loaded', 'Your game has been loaded successfully!');
+                    this.showScreen('map');
+                    this.updateMap();
+                    this.updateUI();
+                    this.updateLanguage();
+                } catch (e) {
+                    this.showNotification('Load Failed', 'Failed to load game: ' + e.message);
+                }
+            }
+            
+            resetGame() {
+                if (confirm('Are you sure you want to reset the game? All progress will be lost.')) {
+                    localStorage.removeItem('warxone_save');
+                    location.reload();
+                }
+            }
+            
+            exportSave() {
+                const saveData = JSON.stringify(GameState);
+                const blob = new Blob([saveData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'warxone_save.json';
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                this.showNotification('Export Complete', 'Save file downloaded!');
+            }
+            
+            importSave() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const saveData = JSON.parse(event.target.result);
+                            Object.assign(GameState, saveData);
+                            this.showNotification('Import Complete', 'Game data imported successfully!');
+                            this.showScreen('map');
+                            this.updateMap();
+                            this.updateUI();
+                            this.updateLanguage();
+                        } catch (err) {
+                            this.showNotification('Import Failed', 'Invalid save file format.');
+                        }
+                    };
+                    reader.readAsText(file);
+                };
+                input.click();
+            }
+            
+            showNotification(title, message) {
+                const titleEl = this.notification.querySelector('.notification-title');
+                const messageEl = this.notification.querySelector('.notification-message');
+                
+                titleEl.textContent = title;
+                messageEl.textContent = message;
+                
+                this.notification.classList.add('show');
+                
+                setTimeout(() => {
+                    this.notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            togglePause() {
+                if (this.pauseMenu.style.display === 'flex') {
+                    this.pauseMenu.style.display = 'none';
+                } else {
+                    this.pauseMenu.style.display = 'flex';
+                }
+            }
+            
+            showHowToPlay() {
+                const lang = GameState.player.language;
+                const t = translations[lang] || translations.en;
+                alert(`${t.mainMenu.title} - How to Play:
+                
+1. ${t.signup.title} with email to start (grants 10 bonus tokens)
+2. Conquer adjacent countries to expand your territory
+3. Buy card packs to increase military/airports/trains
+4. Redeem gift codes for tokens or legendary cards
+5. Take the one-time history quiz for up to 10 tokens
+6. Form alliances with other players (max 1 alliance)
+7. Attacks have cooldowns: 30s global + target immunity
+8. Wars: each turn both sides lose (opponent military * 1000) population
+9. Level up every 20k population (1-100 levels)
+10. Earn daily tokens from valid connections
+
+Good luck conquering the world!`);
+            }
+        }
+
+        let game;
+        window.addEventListener('DOMContentLoaded', () => {
+            game = new WarXoneGame();
+        });
+    </script>
+</body>
+</html>
